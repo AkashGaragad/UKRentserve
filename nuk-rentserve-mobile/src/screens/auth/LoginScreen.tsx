@@ -412,25 +412,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             {activeTab === 'otp' ? (
               /* TAB 1: LOGIN WITH OTP */
               <View>
-                <View style={styles.phoneInputRow}>
-                  <View style={styles.countryCodeBox}>
-                    <Text style={styles.countryCodeText}>🇮🇳 +91</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Input
-                      label={t('Mobile Number', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ')}
-                      placeholder="9845012345"
-                      value={phone}
-                      onChangeText={(val) => {
-                        setPhone(val);
-                        if (otpSent) setOtpSent(false);
-                      }}
-                      keyboardType="phone-pad"
-                      maxLength={10}
-                      editable={!otpSent}
-                    />
-                  </View>
-                </View>
+                <Input
+                  label={t('Mobile Number', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ')}
+                  placeholder="10-digit mobile number"
+                  prefix="+91"
+                  value={phone}
+                  onChangeText={(val) => {
+                    setPhone(val);
+                    if (otpSent) setOtpSent(false);
+                  }}
+                  keyboardType="phone-pad"
+                  returnKeyType="done"
+                  onSubmitEditing={!otpSent ? handleSendOtp : undefined}
+                  maxLength={10}
+                  editable={!otpSent}
+                />
 
                 {!otpSent ? (
                   <View style={{ gap: 10 }}>
@@ -441,7 +437,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       size="lg"
                       fullWidth
                       loading={otpLoading}
-                      icon={<Smartphone size={18} color={COLORS.white} style={{ marginRight: 8 }} />}
+                      icon={<Smartphone size={18} color={COLORS.white} />}
                       style={styles.submitBtn}
                     />
                   </View>
@@ -452,6 +448,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                         {t('OTP sent to +91 ', '+91 ಗೆ OTP ಕಳುಹಿಸಲಾಗಿದೆ ')}{phone}
                       </Text>
                       <TouchableOpacity
+                        activeOpacity={0.8}
                         onPress={() => {
                           setOtpSent(false);
                           setOtpCode('');
@@ -468,6 +465,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       value={otpCode}
                       onChangeText={setOtpCode}
                       keyboardType="number-pad"
+                      returnKeyType="done"
+                      onSubmitEditing={handleVerifyOtpAndLogin}
                       maxLength={6}
                       style={{ letterSpacing: 8, textAlign: 'center', fontSize: 20, fontWeight: '800' }}
                     />
@@ -478,7 +477,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                           {t('Resend OTP in ', 'ಮರುಕಳುಹಿಸಿ ')}{resendTimer}s
                         </Text>
                       ) : (
-                        <TouchableOpacity onPress={handleSendOtp} disabled={otpLoading}>
+                        <TouchableOpacity onPress={handleSendOtp} disabled={otpLoading} activeOpacity={0.8}>
                           <Text style={styles.resendActionText}>
                             {t('Resend OTP', 'ಮತ್ತೆ OTP ಕಳುಹಿಸಿ')}
                           </Text>
@@ -493,7 +492,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       size="lg"
                       fullWidth
                       loading={otpLoading}
-                      icon={<CheckCircle2 size={18} color={COLORS.white} style={{ marginRight: 8 }} />}
+                      icon={<CheckCircle2 size={18} color={COLORS.white} />}
                       style={styles.submitBtn}
                     />
                   </View>
@@ -504,11 +503,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <View>
                 <Input
                   label={t('Mobile Number or Email', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್')}
-                  placeholder="9845012345 or user@example.com"
+                  placeholder={t('Mobile number or email', 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ ಇಮೇಲ್')}
                   value={identifier}
                   onChangeText={setIdentifier}
                   autoCapitalize="none"
                   keyboardType="email-address"
+                  returnKeyType="next"
                 />
 
                 <Input
@@ -517,9 +517,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
+                  returnKeyType="done"
+                  onSubmitEditing={handlePasswordLogin}
                   rightIcon={
                     <TouchableOpacity
                       onPress={() => setShowPassword(!showPassword)}
+                      activeOpacity={0.8}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     >
                       {showPassword ? (
@@ -531,7 +534,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   }
                 />
 
-                <TouchableOpacity onPress={onForgotPassword} style={styles.forgotBtn}>
+                <TouchableOpacity onPress={onForgotPassword} style={styles.forgotBtn} activeOpacity={0.8}>
                   <Text style={styles.forgotText}>
                     {t('forgotPassword', 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?')}
                   </Text>
@@ -544,7 +547,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   size="lg"
                   fullWidth
                   loading={loading}
-                  icon={<LogIn size={18} color={COLORS.white} style={{ marginRight: 8 }} />}
+                  icon={<LogIn size={18} color={COLORS.white} />}
                   style={styles.submitBtn}
                 />
               </View>
@@ -664,7 +667,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, color: COLORS.mute, marginTop: 4, textAlign: 'center' },
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: '#E5E7EB',
+    backgroundColor: COLORS.line,
     borderRadius: RADIUS.lg,
     padding: 4,
     marginBottom: 16,
